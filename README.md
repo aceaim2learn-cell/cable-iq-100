@@ -4,8 +4,10 @@ Aim2Learn telecoms training simulator for cable testing, wiremaps and simulated 
 ## Practice reports
 
 Generate one report from the configured ports or choose 2–30 for a classroom
-pack of varied fictional exercises, exported in one PDF with a new page per
+pack of varied fictional exercises (each with at least one fault), exported in one PDF with a new page per
 report. **Generate Past Practice Results** produces fictional dated exercises
 before the selected scenario date, not recovered or recorded measurements.
-Packs never include entered learner names or real site/address details.
+Optional learner names are used only as worksheet assignment labels, not tester names. They remain in the browser and are not stored by the app or uploaded. Packs never include entered real site/address details.
 Every report is labelled simulated training data and not assessment evidence.
+
+Tutors choose the fault pool (opens, reversed pairs, duplicates, excessive length, excessive attenuation, low NEXT). Class packs always include a selected fault. Attenuation and NEXT fault values in class packs are fictional deliberately failing readings, not measured values.

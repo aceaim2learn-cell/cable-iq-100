@@ -1,6 +1,6 @@
 import { categories, conductors, estimate, evaluatePort, inspectWiremap, modes, pinNumbers } from './model.mjs';
-import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261222';
-import { makePracticePack, validReportCount } from './practice.mjs';
+import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261222c';
+import { makePracticePack, validReportCount, parseRoster } from './practice.mjs?v=20261222c';
 
 const form = document.querySelector('#tester');
 const fields = form.elements;
@@ -160,6 +160,7 @@ function reportSummary(job, results) {
   const list = node('dl');
   for (const [label, value] of [
     ['Site', job.site], ['Tested by', job.tester], ['Address', job.address], ['Scenario date', job.date],
+    ...(job.assignedTo ? [['Worksheet assigned to', job.assignedTo]] : []),
     ['Ports tested', results.length], ['Passed', `${results.filter(result => result.overall).length} / ${results.length}`],
   ]) {
     list.append(node('dt', label), node('dd', value));
@@ -230,6 +231,8 @@ addButton.addEventListener('click', () => {
 });
 document.querySelector('#reset').addEventListener('click', () => {
   form.reset();
+  manualCount = 1;
+  updateRoster();
   fields.testDate.value = localDate();
   portList.replaceChildren();
   ports = [];
@@ -237,6 +240,34 @@ document.querySelector('#reset').addEventListener('click', () => {
   clearReport();
   addPort();
   fields.site.focus();
+});
+
+let manualCount = 1;
+const rosterStatus = document.querySelector('#roster-status');
+function updateRoster() {
+  const wasLocked = fields.reportCount.readOnly;
+  const hasNames = fields.learnerNames.value.trim().length > 0;
+  fields.reportCount.readOnly = hasNames;
+  try {
+    const names = parseRoster(fields.learnerNames.value);
+    if (names.length) fields.reportCount.value = names.length;
+    else if (wasLocked) fields.reportCount.value = manualCount;
+    fields.learnerNames.removeAttribute('aria-invalid');
+    rosterStatus.textContent = names.length
+      ? `${names.length} learner${names.length === 1 ? '' : 's'} · one assigned worksheet each.`
+      : 'Paste one name per line. The report count updates automatically.';
+    return names;
+  } catch (error) {
+    rosterStatus.textContent = error.message;
+    fields.learnerNames.setAttribute('aria-invalid', 'true');
+    return null;
+  }
+}
+fields.learnerNames.addEventListener('input', updateRoster);
+fields.reportCount.addEventListener('input', () => {
+  if (!fields.reportCount.readOnly && validReportCount(fields.reportCount.valueAsNumber)) {
+    manualCount = fields.reportCount.valueAsNumber;
+  }
 });
 
 function reportCount() {
@@ -260,7 +291,7 @@ function exportPack(pack) {
   }
 }
 
-function generatePack(count, historical) {
+function generatePack(count, historical, learners = []) {
   if (!ports.length) {
     message.textContent = 'Add at least one port to generate practice reports.';
     message.hidden = false;
@@ -274,16 +305,23 @@ function generatePack(count, historical) {
     fields.testDate.focus();
     return;
   }
+  const faults = [...form.querySelectorAll('input[name="practiceFault"]:checked')].map(input => input.value);
+  if (!faults.length) {
+    message.textContent = 'Choose at least one practice fault for the class pack.';
+    message.hidden = false;
+    form.querySelector('input[name="practiceFault"]').focus();
+    return;
+  }
   const pack = makePracticePack({
     count, historical, category: categories[fields.category.value],
     date, generated: localDate(),
-    lengths: ports.map(port => port.length.valueAsNumber),
+    lengths: ports.map(port => port.length.valueAsNumber), learners, faults,
   });
   const heading = node('h2', historical ? 'Historical practice pack' : 'Class practice pack');
-  const note = node('p', 'Fictional scenarios for classroom practice only. Dates are scenario dates, not measurement dates. No learner names or real site information are included.', 'report-note');
+  const note = node('p', 'Fictional scenarios for classroom practice only. Dates are scenario dates, not measurement dates. Assigned learners are worksheet recipients only; no actual testing or real site information is recorded.', 'report-note');
   const summary = node('ol', null, 'pack-summary');
   for (const { job, results } of pack) {
-    summary.append(node('li', `${job.exercise} · Scenario date ${job.date} · ${results.filter(r => r.overall).length}/${results.length} ports passed`));
+    summary.append(node('li', `${job.exercise}${job.assignedTo ? ' · Assigned to ' + job.assignedTo : ''} · Scenario date ${job.date} · ${results.filter(r => r.overall).length}/${results.length} ports passed`));
   }
   const actions = node('div', null, 'actions');
   const download = node('button', 'Download practice pack (PDF)');
@@ -299,17 +337,21 @@ function generatePack(count, historical) {
 
 document.querySelector('#historical').addEventListener('click', () => {
   clearReport();
+  const learners = updateRoster();
+  if (learners === null) { fields.learnerNames.focus(); return; }
   const count = reportCount();
-  if (count !== null) generatePack(count, true);
+  if (count !== null) generatePack(count, true, learners);
 });
 
 form.addEventListener('submit', event => {
   event.preventDefault();
   clearReport();
+  const learners = updateRoster();
+  if (learners === null) { fields.learnerNames.focus(); return; }
   const count = reportCount();
   if (count === null) return;
-  if (count > 1) {
-    generatePack(count, false);
+  if (count > 1 || learners.length) {
+    generatePack(count, false, learners);
     return;
   }
   const category = categories[fields.category.value];

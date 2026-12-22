@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Practise multi-port cable testing, read a live wiremap and export simulated results.">
   <title>Aim2Learn | Cable IQ 100</title>
-  <link rel="stylesheet" href="./styles.css?v=20261222">
+  <link rel="stylesheet" href="./styles.css?v=20261222c">
   <script defer src="./vendor/jspdf.umd.min.js"></script>
-  <script type="module" src="./app.mjs?v=20261222"></script>
+  <script type="module" src="./app.mjs?v=20261222c"></script>
 </head>
 <body>
   <main>
@@ -52,8 +52,24 @@
           <label>How many reports?
             <input name="reportCount" type="number" min="1" max="30" step="1" value="1" required>
           </label>
+          <label class="wide">Assign worksheets to learners (optional)
+            <textarea name="learnerNames" rows="5" maxlength="3100" placeholder="One name per line"></textarea>
+            <span id="roster-status" class="hint" role="status">Paste one name per line. The report count updates automatically.</span>
+          </label>
         </div>
-        <p class="description">One report uses your configured ports. Choose 2–30 for a class pack of separate, varied fictional practice exercises. Historical practice creates fictional results dated before the selected scenario date. All reports are marked as simulated training data, not actual test or assessment evidence.</p>
+        <fieldset class="fault-options">
+          <legend>Faults to include in practice packs</legend>
+          <p class="description">Choose one fault to focus on a specific skill, or select several to mix them across the class. Each worksheet contains at least one selected fault. The single unassigned report still uses the individual port settings above.</p>
+          <div class="fault-grid">
+            <label><input type="checkbox" name="practiceFault" value="open" checked> Open circuit</label>
+            <label><input type="checkbox" name="practiceFault" value="reversed" checked> Reversed pair</label>
+            <label><input type="checkbox" name="practiceFault" value="duplicate" checked> Duplicate destination</label>
+            <label><input type="checkbox" name="practiceFault" value="length" checked> Excessive cable length</label>
+            <label><input type="checkbox" name="practiceFault" value="attenuation" checked> Excessive attenuation (dB)</label>
+            <label><input type="checkbox" name="practiceFault" value="next" checked> Low NEXT (dB)</label>
+          </div>
+        </fieldset>
+        <p class="description">Names are only printed as worksheet recipients, not as the person who carried out a test. They stay in this browser and are not saved or uploaded. One unassigned report uses your configured ports. Choose 2–30 for a class pack of separate, varied fictional practice exercises, each with at least one fault to diagnose. Historical practice creates fictional results dated before the selected scenario date. All reports are marked as simulated training data, not actual test or assessment evidence.</p>
       </section>
       <div class="actions">
         <button type="submit">Generate Report &amp; PDF</button>

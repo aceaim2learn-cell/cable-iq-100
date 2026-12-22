@@ -30,3 +30,37 @@ test('past exercise dates cross calendar and leap year boundaries safely', () =>
   assert.equal(leap[0].job.date,'2024-02-29');
   assert.throws(()=>makePracticePack({...args, date:'2027-01-02', count:1, historical:true}));
 });
+
+test('roster supports one name per line and validates limits', async () => {
+ const {parseRoster}=await import('../practice.mjs');
+ const learners=parseRoster('  Practice Learner A\r\n\r\nPractice Learner B  \nPractice Learner C');
+ assert.deepEqual(learners,['Practice Learner A','Practice Learner B','Practice Learner C']);
+ assert.throws(()=>parseRoster(Array(31).fill('Sample').join('\n')));
+ assert.throws(()=>parseRoster('x'.repeat(101)));
+ const pack=makePracticePack({...args,count:3,historical:true,learners});
+ assert.deepEqual(pack.map(({job})=>job.assignedTo),learners);
+ assert.ok(pack.every(({job})=>job.tester==='Simulated technician'));
+ assert.throws(()=>makePracticePack({...args,count:2,historical:false,learners}));
+});
+test('every exercise, even one-port worksheets, contains at least one fault',()=>{
+ const pack=makePracticePack({...args,lengths:[45],count:30,historical:false});
+ assert.ok(pack.every(x=>x.results.some(r=>!r.overall)));
+ assert.ok(new Set(pack.flatMap(x=>x.results.map(r=>r.issues.join('|')+r.lengthPass))).size>=3);
+});
+test('tutor-selected fault types are respected',()=>{
+ for (const fault of ['open','reversed','duplicate','length','attenuation','next']) {
+  const pack=makePracticePack({...args,count:9, historical:false,lengths:[45,45,45],faults:[fault]});
+  for (const {results} of pack) {
+   const fails=results.filter(r=>!r.overall);
+   assert.equal(fails.length,1);
+   const r=fails[0];
+   if(fault==='open') assert.equal(r.map.filter(x=>!x).length,1);
+   if(fault==='reversed') assert.deepEqual([r.map[2],r.map[5]],[6,3]);
+   if(fault==='duplicate') assert.equal(r.map[5],3);
+   if(fault==='length') assert.equal(r.lengthPass,false);
+   if(fault==='attenuation') assert.ok(!r.lossPass && r.lengthPass && r.nextPass && r.correct);
+   if(fault==='next') assert.ok(!r.nextPass && r.lengthPass && r.lossPass && r.correct);
+  }
+ }
+ assert.throws(()=>makePracticePack({...args,count:1,historical:false,faults:[]}));
+});

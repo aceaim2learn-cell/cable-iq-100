@@ -42,7 +42,7 @@ h2 { font-size: 17px; color: var(--accent); border-bottom: 1px solid #dbe3d8; pa
 .fields .wide { grid-column: 1 / -1; }
 label { font-size: 12px; font-weight: bold; color: #50555a; }
 .hint { font-weight: normal; color: #646d75; }
-input, select {
+input, select, textarea {
   display: block;
   width: 100%;
   min-width: 0;
@@ -56,6 +56,9 @@ input, select {
   color: #24292e;
 }
 select { background: #eee; }
+textarea { min-height: 92px; resize: vertical; }
+#roster-status { display:block; margin-top:5px; }
+input[readonly] { background:#edf3e9; }
 :focus-visible { outline: 2px solid #56852f; outline-offset: 2px; }
 [aria-invalid="true"] { border-color: var(--red); }
 .port {
@@ -158,3 +161,10 @@ summary { color: #465145; font-size: 12px; cursor: pointer; margin-bottom: 6px; 
 }
 
 .pack-summary { padding-left: 24px; margin: 12px 0 18px; line-height: 1.8; font-size: 13px; }
+
+.fault-options { border:1px solid #d6dfd0; padding: 12px; border-radius:5px; margin-bottom:14px; }
+.fault-options legend { font-size:13px; font-weight:bold; color:var(--accent); padding:0 6px; }
+.fault-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.fault-grid label { display:flex; align-items:center; gap:8px; }
+.fault-grid input { display:inline-block; width:16px; height:16px; min-height:0; margin:0; accent-color:var(--accent); }
+@media(max-width:490px){.fault-grid{grid-template-columns:1fr;}}

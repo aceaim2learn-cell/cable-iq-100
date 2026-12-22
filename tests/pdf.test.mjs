@@ -22,3 +22,11 @@ test('multipage exercises begin on a separate page',()=>{
  assert.ok(one>1 && two>1);
  assert.equal(buildReportPack(jsPDF,pack).getNumberOfPages(),one+two);
 });
+
+test('assigned worksheet labels fit within historical report layouts',()=>{
+ const learners=['Practice Learner A','Practice Learner B','Practice Learner C'];
+ const pack=makePracticePack({...args,learners});
+ const pdf=buildReportPack(jsPDF,pack);
+ assert.equal(pdf.getNumberOfPages(),3);
+ for(const job of pack.map(p=>p.job))assert.equal(job.tester,'Simulated technician');
+});

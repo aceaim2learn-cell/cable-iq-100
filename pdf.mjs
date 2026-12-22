@@ -48,7 +48,8 @@ function drawHeader(pdf, job, results, logo) {
   const addressY = 31 + site.length * lineHeight + 2;
   const summaryY = 31 + tester.length * lineHeight + 2;
   const disclosureY = Math.max(53, addressY + address.length * lineHeight + 4, summaryY + 9);
-  const notesY = disclosureY + 8;
+  const assignedLines = job.assignedTo ? wrap(pdf, job.assignedTo, 135, 9, true) : [];
+  const notesY = disclosureY + 8 + (assignedLines.length ? 5 + assignedLines.length * lineHeight : 0);
   text(pdf, 'Site:', 13, 31, { bold: true });
   text(pdf, site, 32, 31);
   text(pdf, 'Address:', 13, addressY, { bold: true });
@@ -59,6 +60,10 @@ function drawHeader(pdf, job, results, logo) {
   text(pdf, `${passed} of ${results.length} cables passed`, 120, summaryY + 4);
   text(pdf, 'Fictional practice only — not actual cable tests or assessment evidence.', 13, disclosureY, { size: 8, bold: true, color: red });
   text(pdf, `Generated: ${formatDate(job.generated || new Date().toISOString().slice(0, 10))}${job.exercise ? ' | ' + job.exercise : ''}`, 13, disclosureY + 4, { size: 8 });
+  if (assignedLines.length) {
+    text(pdf, 'Worksheet assigned to:', 13, disclosureY + 9, { size: 9, bold: true });
+    text(pdf, assignedLines, 52, disclosureY + 9, { size: 9, bold: true });
+  }
   text(pdf, 'Written notes:', 13, notesY, { bold: true });
   pdf.setLineWidth(.2);
   pdf.setDrawColor('#a2a9a0');
@@ -192,7 +197,7 @@ export function buildReportPack(PDF, pack, logo) {
     pdf.setDrawColor('#a2a9a0');
     pdf.setLineWidth(.2);
     pdf.line(13, 272, 197, 272);
-    text(pdf, 'Qualification reflects the selected wiremap. Attenuation and NEXT are length-based estimates.', 14, 277, { size: 7.5 });
+    text(pdf, 'Training simulation: wiremap and cable readings are fictional, not measured.', 14, 277, { size: 7.5 });
     text(pdf, `${page} / ${pages}`, 105, 282, { size: 8, align: 'center' });
     text(pdf, 'Aim2Learn', 196, 282, { size: 9, bold: true, color: green, align: 'right' });
   }
