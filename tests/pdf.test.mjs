@@ -7,13 +7,14 @@ import { buildReportPack, buildReport } from '../pdf.mjs';
 const require = createRequire(import.meta.url);
 const { jsPDF } = require('../vendor/jspdf.umd.min.js');
 const args={category:categories['5e'],date:'2026-12-01',generated:'2026-12-22',lengths:[45],historical:true,count:3};
-test('one page per exercise for short historical and class reports', () => {
+test('eight-port teacher reports retain separate page boundaries', () => {
  const pack=makePracticePack(args);
  const pdf=buildReportPack(jsPDF,pack);
- assert.equal(pdf.getNumberOfPages(),3);
- assert.equal(buildReport(jsPDF,pack[0].job,pack[0].results).getNumberOfPages(),1);
+ assert.equal(pdf.getNumberOfPages(),pack.reduce((sum,p)=>sum+buildReport(jsPDF,p.job,p.results).getNumberOfPages(),0));
+ assert.ok(buildReport(jsPDF,pack[0].job,pack[0].results).getNumberOfPages()>1);
+ assert.equal(buildReport(jsPDF,pack[0].job,pack[0].results.slice(0,1)).getNumberOfPages(),1);
  const large=buildReportPack(jsPDF,makePracticePack({...args,count:30,historical:false}));
- assert.equal(large.getNumberOfPages(),30);
+ assert.ok(large.getNumberOfPages()>=60);
 });
 test('multipage exercises begin on a separate page',()=>{
  const pack=makePracticePack({...args,count:2,lengths:Array(12).fill(45)});
@@ -27,6 +28,6 @@ test('assigned worksheet labels fit within historical report layouts',()=>{
  const learners=['Practice Learner A','Practice Learner B','Practice Learner C'];
  const pack=makePracticePack({...args,learners});
  const pdf=buildReportPack(jsPDF,pack);
- assert.equal(pdf.getNumberOfPages(),3);
+ assert.ok(pdf.getNumberOfPages()>=6);
  for(const job of pack.map(p=>p.job))assert.equal(job.tester,'Simulated technician');
 });

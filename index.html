@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Practise multi-port cable testing, read a live wiremap and export simulated results.">
   <title>Aim2Learn | Cable IQ 100</title>
-  <link rel="stylesheet" href="./styles.css?v=20261222c">
+  <link rel="stylesheet" href="./styles.css?v=20261222d">
   <script defer src="./vendor/jspdf.umd.min.js"></script>
-  <script type="module" src="./app.mjs?v=20261222c"></script>
+  <script type="module" src="./app.mjs?v=20261222d"></script>
 </head>
 <body>
   <main>
@@ -59,7 +59,7 @@
         </div>
         <fieldset class="fault-options">
           <legend>Faults to include in practice packs</legend>
-          <p class="description">Choose one fault to focus on a specific skill, or select several to mix them across the class. Each worksheet contains at least one selected fault. The single unassigned report still uses the individual port settings above.</p>
+          <p class="description">Choose one fault to focus on a specific skill, or select several to mix them across the class. Every teacher-pack worksheet includes eight ports and at least one selected fault. The single unassigned report still uses the individual port settings above.</p>
           <div class="fault-grid">
             <label><input type="checkbox" name="practiceFault" value="open" checked> Open circuit</label>
             <label><input type="checkbox" name="practiceFault" value="reversed" checked> Reversed pair</label>
@@ -69,10 +69,11 @@
             <label><input type="checkbox" name="practiceFault" value="next" checked> Low NEXT (dB)</label>
           </div>
         </fieldset>
-        <p class="description">Names are only printed as worksheet recipients, not as the person who carried out a test. They stay in this browser and are not saved or uploaded. One unassigned report uses your configured ports. Choose 2–30 for a class pack of separate, varied fictional practice exercises, each with at least one fault to diagnose. Historical practice creates fictional results dated before the selected scenario date. All reports are marked as simulated training data, not actual test or assessment evidence.</p>
+        <p class="description">Names are only printed as worksheet recipients, not as the person who carried out a test. They stay in this browser and are not saved or uploaded. One unassigned interactive report uses your configured ports. Generate Teacher Pack creates 1–30 separate, varied fictional practice exercises, each with eight ports and at least one fault to diagnose. Historical practice creates fictional results dated before the selected scenario date. All reports are marked as simulated training data, not actual test or assessment evidence.</p>
       </section>
       <div class="actions">
         <button type="submit">Generate Report &amp; PDF</button>
+        <button type="button" id="teacher-pack">Generate Teacher Pack (8 ports)</button>
         <button type="button" id="historical" class="secondary">Generate Past Practice Results</button>
         <button type="button" class="secondary" id="reset">Reset All</button>
       </div>

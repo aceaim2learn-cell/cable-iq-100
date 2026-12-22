@@ -1,6 +1,6 @@
 import { categories, conductors, estimate, evaluatePort, inspectWiremap, modes, pinNumbers } from './model.mjs';
-import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261222c';
-import { makePracticePack, validReportCount, parseRoster } from './practice.mjs?v=20261222c';
+import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261222d';
+import { makePracticePack, validReportCount, parseRoster } from './practice.mjs?v=20261222d';
 
 const form = document.querySelector('#tester');
 const fields = form.elements;
@@ -292,12 +292,6 @@ function exportPack(pack) {
 }
 
 function generatePack(count, historical, learners = []) {
-  if (!ports.length) {
-    message.textContent = 'Add at least one port to generate practice reports.';
-    message.hidden = false;
-    addButton.focus();
-    return;
-  }
   const date = fields.testDate.value || localDate();
   if (historical && date > localDate()) {
     message.textContent = 'Select today or an earlier scenario date for past practice results.';
@@ -334,6 +328,14 @@ function generatePack(count, historical, learners = []) {
   report.focus();
   exportPack(pack);
 }
+
+document.querySelector('#teacher-pack').addEventListener('click', () => {
+  clearReport();
+  const learners = updateRoster();
+  if (learners === null) { fields.learnerNames.focus(); return; }
+  const count = reportCount();
+  if (count !== null) generatePack(count, false, learners);
+});
 
 document.querySelector('#historical').addEventListener('click', () => {
   clearReport();

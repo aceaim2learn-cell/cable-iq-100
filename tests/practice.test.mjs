@@ -15,7 +15,7 @@ test('class reports are distinct fictional scenarios and use configured ports', 
   for(const { job, results } of pack) {
     assert.equal(job.tester,'Simulated technician');
     assert.equal(job.site,'Fictional training site');
-    assert.equal(results.length,3);
+    assert.equal(results.length,8);
     assert.equal(job.date,args.date);
     assert.ok(results.every(r=>r.length>0 && Number.isFinite(r.loss) && Number.isFinite(r.next)));
   }
@@ -42,7 +42,7 @@ test('roster supports one name per line and validates limits', async () => {
  assert.ok(pack.every(({job})=>job.tester==='Simulated technician'));
  assert.throws(()=>makePracticePack({...args,count:2,historical:false,learners}));
 });
-test('every exercise, even one-port worksheets, contains at least one fault',()=>{
+test('every eight-port worksheet contains at least one fault',()=>{
  const pack=makePracticePack({...args,lengths:[45],count:30,historical:false});
  assert.ok(pack.every(x=>x.results.some(r=>!r.overall)));
  assert.ok(new Set(pack.flatMap(x=>x.results.map(r=>r.issues.join('|')+r.lengthPass))).size>=3);
@@ -63,4 +63,14 @@ test('tutor-selected fault types are respected',()=>{
   }
  }
  assert.throws(()=>makePracticePack({...args,count:1,historical:false,faults:[]}));
+});
+
+test('teacher packs have exactly eight ports even with zero, one or twelve configured ports',()=>{
+  for(const lengths of [[],[45],Array(12).fill(80)]) {
+    for(const historical of [true,false]) {
+      const pack=makePracticePack({...args,lengths,count:3,historical});
+      assert.ok(pack.every(({results})=>results.length===8));
+      assert.ok(pack.every(({results})=>results.map(r=>r.id).join(',')==='Port 1,Port 2,Port 3,Port 4,Port 5,Port 6,Port 7,Port 8'));
+    }
+  }
 });

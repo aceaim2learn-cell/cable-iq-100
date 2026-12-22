@@ -11,3 +11,5 @@ Optional learner names are used only as worksheet assignment labels, not tester 
 Every report is labelled simulated training data and not assessment evidence.
 
 Tutors choose the fault pool (opens, reversed pairs, duplicates, excessive length, excessive attenuation, low NEXT). Class packs always include a selected fault. Attenuation and NEXT fault values in class packs are fictional deliberately failing readings, not measured values.
+
+Teacher-pack reports (named or unnamed, including historical practice) always have exactly eight ports. Any entered lengths seed the first eight practice ports; the generator fills remaining ports. The single interactive report continues to use the configured ports.
