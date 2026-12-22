@@ -32,7 +32,7 @@ function drawHeader(pdf, job, results, logo) {
   text(pdf, 'AIM2LEARN CABLE IQ 100', titleX, 13, { size: 16, bold: true, color: green });
   text(pdf, 'TELECOMS TRAINING', titleX, 18, { size: 9, bold: true, color: green });
   text(pdf, 'Cable test results', right, 13, { size: 11, bold: true, align: 'right' });
-  text(pdf, 'Training simulation', right, 18, { size: 9, align: 'right' });
+  text(pdf, 'SIMULATED TRAINING DATA', right, 18, { size: 8, bold: true, color: red, align: 'right' });
 
   pdf.setDrawColor(ink);
   pdf.setLineWidth(.25);
@@ -47,7 +47,8 @@ function drawHeader(pdf, job, results, logo) {
   const passed = results.filter(result => result.overall).length;
   const addressY = 31 + site.length * lineHeight + 2;
   const summaryY = 31 + tester.length * lineHeight + 2;
-  const notesY = Math.max(53, addressY + address.length * lineHeight + 4, summaryY + 9);
+  const disclosureY = Math.max(53, addressY + address.length * lineHeight + 4, summaryY + 9);
+  const notesY = disclosureY + 8;
   text(pdf, 'Site:', 13, 31, { bold: true });
   text(pdf, site, 32, 31);
   text(pdf, 'Address:', 13, addressY, { bold: true });
@@ -56,6 +57,8 @@ function drawHeader(pdf, job, results, logo) {
   text(pdf, tester, 139, 31);
   text(pdf, `${job.category.label} (${job.category.frequency} MHz)`, 120, summaryY);
   text(pdf, `${passed} of ${results.length} cables passed`, 120, summaryY + 4);
+  text(pdf, 'Fictional practice only — not actual cable tests or assessment evidence.', 13, disclosureY, { size: 8, bold: true, color: red });
+  text(pdf, `Generated: ${formatDate(job.generated || new Date().toISOString().slice(0, 10))}${job.exercise ? ' | ' + job.exercise : ''}`, 13, disclosureY + 4, { size: 8 });
   text(pdf, 'Written notes:', 13, notesY, { bold: true });
   pdf.setLineWidth(.2);
   pdf.setDrawColor('#a2a9a0');
@@ -154,7 +157,7 @@ function drawResult(pdf, result, row, date, top) {
   if (row.findings.length) text(pdf, row.findings, 17, y, { size: 8, color: red });
 
   const readings = [
-    ['Date', date, true, 29],
+    ['Scenario date', date, true, 29],
     ['Length', `${result.length.toFixed(1)} m`, result.lengthPass, 58],
     ['Attenuation', `${result.loss.toFixed(1)} dB`, result.lossPass, 87],
     ['NEXT', `${result.next.toFixed(1)} dB`, result.nextPass, 116],
@@ -166,21 +169,23 @@ function drawResult(pdf, result, row, date, top) {
   drawWiremap(pdf, result.map, 142, bandTop + 1);
 }
 
-export function buildReport(PDF, job, results, logo) {
+export function buildReportPack(PDF, pack, logo) {
   const pdf = new PDF({ format: 'a4', unit: 'mm', compress: true });
-  pdf.setProperties({ title: 'Aim2Learn Cable IQ 100 training report', author: 'Aim2Learn' });
-  const date = formatDate(job.date);
-  let top = drawHeader(pdf, job, results, logo);
-
-  for (const result of results) {
-    const row = prepareResult(pdf, result, job.category);
-    if (top + row.height > 270) {
-      pdf.addPage();
-      top = drawHeader(pdf, job, results, logo);
+  pdf.setProperties({ title: 'Aim2Learn Cable IQ 100 simulated training report', author: 'Aim2Learn' });
+  pack.forEach(({ job, results }, index) => {
+    if (index) pdf.addPage();
+    const date = formatDate(job.date);
+    let top = drawHeader(pdf, job, results, logo);
+    for (const result of results) {
+      const row = prepareResult(pdf, result, job.category);
+      if (top + row.height > 270) {
+        pdf.addPage();
+        top = drawHeader(pdf, job, results, logo);
+      }
+      drawResult(pdf, result, row, date, top);
+      top += row.height;
     }
-    drawResult(pdf, result, row, date, top);
-    top += row.height;
-  }
+  });
   const pages = pdf.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {
     pdf.setPage(page);
@@ -194,9 +199,21 @@ export function buildReport(PDF, job, results, logo) {
   return pdf;
 }
 
-export function downloadReport(job, results) {
+export function buildReport(PDF, job, results, logo) {
+  return buildReportPack(PDF, [{ job, results }], logo);
+}
+
+function logoImage() {
   const image = document.querySelector('.brand img');
-  const logo = image.complete && image.naturalWidth ? image : undefined;
-  buildReport(window.jspdf.jsPDF, job, results, logo)
-    .save(`Aim2Learn_CableIQ100_${job.date.replaceAll(' ', '-')}.pdf`);
+  return image.complete && image.naturalWidth ? image : undefined;
+}
+
+export function downloadReport(job, results) {
+  buildReport(window.jspdf.jsPDF, job, results, logoImage())
+    .save(`Aim2Learn_CableIQ100_SIMULATED_${job.date.replaceAll(' ', '-')}.pdf`);
+}
+
+export function downloadReportPack(pack) {
+  buildReportPack(window.jspdf.jsPDF, pack, logoImage())
+    .save(`Aim2Learn_CableIQ100_SIMULATED_${pack[0].job.historical ? 'Historical' : 'Class'}_${pack.length}_reports.pdf`);
 }

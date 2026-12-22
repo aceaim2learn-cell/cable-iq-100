@@ -156,3 +156,5 @@ summary { color: #465145; font-size: 12px; cursor: pointer; margin-bottom: 6px; 
   .diagram { overflow-x: auto; }
   .diagram svg { min-width: 420px; }
 }
+
+.pack-summary { padding-left: 24px; margin: 12px 0 18px; line-height: 1.8; font-size: 13px; }

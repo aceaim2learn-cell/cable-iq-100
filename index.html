@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Practise multi-port cable testing, read a live wiremap and export simulated results.">
   <title>Aim2Learn | Cable IQ 100</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261222">
   <script defer src="./vendor/jspdf.umd.min.js"></script>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=20261222"></script>
 </head>
 <body>
   <main>
@@ -28,7 +28,7 @@
           <label>Site / Location<input name="site" placeholder="e.g. Aim2Learn Office" maxlength="100"></label>
           <label>Address<input name="address" placeholder="e.g. London, UK" maxlength="160"></label>
           <label>Tested by<input name="testerName" placeholder="Your name" maxlength="100"></label>
-          <label>Test date<input type="date" name="testDate"></label>
+          <label>Scenario date<input type="date" name="testDate"></label>
           <label class="wide">Cable category <span class="hint">(sets thresholds)</span>
             <select name="category">
               <option value="5e">Cat 5e (100 MHz)</option>
@@ -46,8 +46,18 @@
         <button type="button" class="add" id="add-port">+ Add Port</button>
       </section>
 
+      <section class="panel" aria-labelledby="report-options">
+        <h2 id="report-options">Report options</h2>
+        <div class="fields">
+          <label>How many reports?
+            <input name="reportCount" type="number" min="1" max="30" step="1" value="1" required>
+          </label>
+        </div>
+        <p class="description">One report uses your configured ports. Choose 2–30 for a class pack of separate, varied fictional practice exercises. Historical practice creates fictional results dated before the selected scenario date. All reports are marked as simulated training data, not actual test or assessment evidence.</p>
+      </section>
       <div class="actions">
         <button type="submit">Generate Report &amp; PDF</button>
+        <button type="button" id="historical" class="secondary">Generate Past Practice Results</button>
         <button type="button" class="secondary" id="reset">Reset All</button>
       </div>
       <p id="message" class="error" role="alert" hidden></p>

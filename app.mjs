@@ -1,5 +1,6 @@
 import { categories, conductors, estimate, evaluatePort, inspectWiremap, modes, pinNumbers } from './model.mjs';
-import { downloadReport } from './pdf.mjs';
+import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261222';
+import { makePracticePack, validReportCount } from './practice.mjs';
 
 const form = document.querySelector('#tester');
 const fields = form.elements;
@@ -158,7 +159,7 @@ function addPort(focus = false) {
 function reportSummary(job, results) {
   const list = node('dl');
   for (const [label, value] of [
-    ['Site', job.site], ['Tested by', job.tester], ['Address', job.address], ['Date', job.date],
+    ['Site', job.site], ['Tested by', job.tester], ['Address', job.address], ['Scenario date', job.date],
     ['Ports tested', results.length], ['Passed', `${results.filter(result => result.overall).length} / ${results.length}`],
   ]) {
     list.append(node('dt', label), node('dd', value));
@@ -205,7 +206,7 @@ function exportReport(job, results) {
 
 function renderReport(job, results) {
   const title = node('h2', `Cable test report · ${job.category.label} (${job.category.frequency} MHz)`);
-  const note = node('p', 'Simulated training results. Attenuation and NEXT are estimated from length. Ethernet checks describe the selected wiremap.', 'report-note');
+  const note = node('p', 'SIMULATED TRAINING DATA — not real tests or assessment evidence. Attenuation and NEXT are estimated from length. Ethernet checks describe the selected wiremap.', 'report-note');
   const buttons = node('div', null, 'actions');
   const download = node('button', 'Download PDF');
   download.addEventListener('click', () => exportReport(job, results));
@@ -238,9 +239,79 @@ document.querySelector('#reset').addEventListener('click', () => {
   fields.site.focus();
 });
 
+function reportCount() {
+  const count = fields.reportCount.valueAsNumber;
+  if (!validReportCount(count)) {
+    message.textContent = 'Choose a whole number of reports between 1 and 30.';
+    message.hidden = false;
+    fields.reportCount.focus();
+    return null;
+  }
+  return count;
+}
+
+function exportPack(pack) {
+  try {
+    downloadReportPack(pack);
+  } catch (error) {
+    console.error(error);
+    message.textContent = 'The PDF could not download. Try Download practice pack again.';
+    message.hidden = false;
+  }
+}
+
+function generatePack(count, historical) {
+  if (!ports.length) {
+    message.textContent = 'Add at least one port to generate practice reports.';
+    message.hidden = false;
+    addButton.focus();
+    return;
+  }
+  const date = fields.testDate.value || localDate();
+  if (historical && date > localDate()) {
+    message.textContent = 'Select today or an earlier scenario date for past practice results.';
+    message.hidden = false;
+    fields.testDate.focus();
+    return;
+  }
+  const pack = makePracticePack({
+    count, historical, category: categories[fields.category.value],
+    date, generated: localDate(),
+    lengths: ports.map(port => port.length.valueAsNumber),
+  });
+  const heading = node('h2', historical ? 'Historical practice pack' : 'Class practice pack');
+  const note = node('p', 'Fictional scenarios for classroom practice only. Dates are scenario dates, not measurement dates. No learner names or real site information are included.', 'report-note');
+  const summary = node('ol', null, 'pack-summary');
+  for (const { job, results } of pack) {
+    summary.append(node('li', `${job.exercise} · Scenario date ${job.date} · ${results.filter(r => r.overall).length}/${results.length} ports passed`));
+  }
+  const actions = node('div', null, 'actions');
+  const download = node('button', 'Download practice pack (PDF)');
+  download.addEventListener('click', () => exportPack(pack));
+  actions.append(download);
+  report.replaceChildren(heading, note, summary, actions,
+    node('h2', 'First practice report preview'), reportSummary(pack[0].job, pack[0].results),
+    ...pack[0].results.map(result => renderResult(result, pack[0].job.category)));
+  report.hidden = false;
+  report.focus();
+  exportPack(pack);
+}
+
+document.querySelector('#historical').addEventListener('click', () => {
+  clearReport();
+  const count = reportCount();
+  if (count !== null) generatePack(count, true);
+});
+
 form.addEventListener('submit', event => {
   event.preventDefault();
   clearReport();
+  const count = reportCount();
+  if (count === null) return;
+  if (count > 1) {
+    generatePack(count, false);
+    return;
+  }
   const category = categories[fields.category.value];
   const results = [];
   for (const port of ports) {
@@ -267,7 +338,7 @@ form.addEventListener('submit', event => {
     category, site: fields.site.value.trim() || 'Not specified',
     address: fields.address.value.trim() || 'Not specified',
     tester: fields.testerName.value.trim() || 'Technician',
-    date: fields.testDate.value || 'Not specified',
+    date: fields.testDate.value || 'Not specified', generated: localDate(),
   };
   renderReport(job, results);
   exportReport(job, results);
