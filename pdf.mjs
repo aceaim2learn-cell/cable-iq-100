@@ -32,7 +32,7 @@ function drawHeader(pdf, job, results, logo) {
   text(pdf, 'AIM2LEARN CABLE IQ 100', titleX, 13, { size: 16, bold: true, color: green });
   text(pdf, 'TELECOMS TRAINING', titleX, 18, { size: 9, bold: true, color: green });
   text(pdf, 'Cable test results', right, 13, { size: 11, bold: true, align: 'right' });
-  text(pdf, 'SIMULATED TRAINING DATA', right, 18, { size: 8, bold: true, color: red, align: 'right' });
+  text(pdf, 'SIMULATOR RESULTS', right, 18, { size: 8, bold: true, color: green, align: 'right' });
 
   pdf.setDrawColor(ink);
   pdf.setLineWidth(.25);
@@ -58,7 +58,7 @@ function drawHeader(pdf, job, results, logo) {
   text(pdf, tester, 139, 31);
   text(pdf, `${job.category.label} (${job.category.frequency} MHz)`, 120, summaryY);
   text(pdf, `${passed} of ${results.length} cables passed`, 120, summaryY + 4);
-  text(pdf, 'Fictional practice only — not actual cable tests or assessment evidence.', 13, disclosureY, { size: 8, bold: true, color: red });
+  text(pdf, 'Report source: Cable IQ 100 Simulator', 13, disclosureY, { size: 8, bold: true, color: ink });
   text(pdf, `Generated: ${formatDate(job.generated || new Date().toISOString().slice(0, 10))}${job.exercise ? ' | ' + job.exercise : ''}`, 13, disclosureY + 4, { size: 8 });
   if (assignedLines.length) {
     text(pdf, 'Worksheet assigned to:', 13, disclosureY + 9, { size: 9, bold: true });
@@ -176,7 +176,7 @@ function drawResult(pdf, result, row, date, top) {
 
 export function buildReportPack(PDF, pack, logo) {
   const pdf = new PDF({ format: 'a4', unit: 'mm', compress: true });
-  pdf.setProperties({ title: 'Aim2Learn Cable IQ 100 simulated training report', author: 'Aim2Learn' });
+  pdf.setProperties({ title: 'Aim2Learn Cable IQ 100 Simulator - Test Results', author: 'Aim2Learn' });
   pack.forEach(({ job, results }, index) => {
     if (index) pdf.addPage();
     const date = formatDate(job.date);
@@ -197,7 +197,7 @@ export function buildReportPack(PDF, pack, logo) {
     pdf.setDrawColor('#a2a9a0');
     pdf.setLineWidth(.2);
     pdf.line(13, 272, 197, 272);
-    text(pdf, 'Training simulation: wiremap and cable readings are fictional, not measured.', 14, 277, { size: 7.5 });
+    text(pdf, 'Simulator-generated wiremap and calculated cable readings.', 14, 277, { size: 7.5 });
     text(pdf, `${page} / ${pages}`, 105, 282, { size: 8, align: 'center' });
     text(pdf, 'Aim2Learn', 196, 282, { size: 9, bold: true, color: green, align: 'right' });
   }
