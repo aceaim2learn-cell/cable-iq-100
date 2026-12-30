@@ -1,5 +1,5 @@
 import { categories, conductors, estimate, evaluatePort, inspectWiremap, modes, pinNumbers } from './model.mjs';
-import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261222d';
+import { downloadReport, downloadReportPack } from './pdf.mjs?v=20261230';
 import { makePracticePack, validReportCount, parseRoster } from './practice.mjs?v=20261222d';
 
 const form = document.querySelector('#tester');
@@ -207,7 +207,7 @@ function exportReport(job, results) {
 
 function renderReport(job, results) {
   const title = node('h2', `Cable test report · ${job.category.label} (${job.category.frequency} MHz)`);
-  const note = node('p', 'SIMULATED TRAINING DATA — not real tests or assessment evidence. Attenuation and NEXT are estimated from length. Ethernet checks describe the selected wiremap.', 'report-note');
+  const note = node('p', 'Cable IQ 100 Simulator results. Attenuation and NEXT are estimated from length. Ethernet checks describe the selected wiremap.', 'report-note');
   const buttons = node('div', null, 'actions');
   const download = node('button', 'Download PDF');
   download.addEventListener('click', () => exportReport(job, results));
@@ -312,7 +312,7 @@ function generatePack(count, historical, learners = []) {
     lengths: ports.map(port => port.length.valueAsNumber), learners, faults,
   });
   const heading = node('h2', historical ? 'Historical practice pack' : 'Class practice pack');
-  const note = node('p', 'Fictional scenarios for classroom practice only. Dates are scenario dates, not measurement dates. Assigned learners are worksheet recipients only; no actual testing or real site information is recorded.', 'report-note');
+  const note = node('p', 'Simulator worksheets. Dates refer to the selected scenario; assigned learners are worksheet recipients.', 'report-note');
   const summary = node('ol', null, 'pack-summary');
   for (const { job, results } of pack) {
     summary.append(node('li', `${job.exercise}${job.assignedTo ? ' · Assigned to ' + job.assignedTo : ''} · Scenario date ${job.date} · ${results.filter(r => r.overall).length}/${results.length} ports passed`));
